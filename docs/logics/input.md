@@ -1,85 +1,77 @@
-# Input Data
+# 入力データ仕様
 
-This document describes the format of the input CSV files.
+## 月次運用で使う入力ブック
 
-## Transaction Data (`data/input/`)
+標準の入力方法は、Drive for desktopで同期した `input.xlsx` を編集し、`task sync-drive` でCSVへ取り込む方法です。ブックには次の4シートが必要です。シート名は小文字で、列名は下表のとおりにしてください。
+
+| シート | 必須列 | 説明 |
+|---|---|---|
+| `income` | `month`, `account_id`, `amount` | 月次収入 |
+| `expense` | `month`, `method_id`, `amount` | 月次支出 |
+| `assets` | `month`, `account_id`, `asset_class`, `balance` | 月末資産残高 |
+| `market` | `month`, `usd_jpy`, `eur_jpy`, `sp500` | 為替・市場データ |
+
+`task sync-drive` はこのシートを `data/input/income.csv`、`expense.csv`、`assets.csv`、`market.csv` に取り込みます。必須シートや列が欠けている場合は取込を停止します。月末データの形式と金額の単位は以下のCSV仕様に従います。
+
+Driveの指定、月次手順、バックアップと復元については[月次運用とデータ保全](../operations.md)を参照してください。
+
+## CSV仕様 (`data/input/`)
+
+すべての `month` は `YYYY-MM-DD` 形式の月末日です。`amount` はJPY、`balance` は口座通貨単位です。ただし口座マスタの通貨が `multi` のとき、`balance` はJPY換算済みの合算値です。
 
 ### `income.csv`
-Contains income data.
 
-- `month`: The month-end date of the income (YYYY-MM-DD).
-- `account_id`: The ID of the account that received the income.
-- `amount`: The amount of income in JPY.
+| 列 | 意味 |
+|---|---|
+| `month` | 収入の対象月（月末日） |
+| `account_id` | 収入を受け取った口座ID |
+| `amount` | 収入額（JPY） |
 
 ### `expense.csv`
-Contains expense data.
 
-- `month`: The month-end date of the expense (YYYY-MM-DD).
-- `method_id`: The ID of the payment method used for the expense.
-- `amount`: The amount of the expense in JPY. Negative values are treated as adjustments or refunds.
+| 列 | 意味 |
+|---|---|
+| `month` | 支出の対象月（月末日） |
+| `method_id` | 支払方法ID |
+| `amount` | 支出額（JPY）。負数は調整または返金 |
 
 ### `assets.csv`
-Contains asset balance data.
 
-- `month`: The month-end date of the asset balance snapshot (YYYY-MM-DD).
-- `account_id`: The ID of the account holding the asset.
-- `asset_class`: The asset class of the asset.
-- `balance`: The asset balance in the account currency. For accounts whose master currency is `multi`, this is the consolidated JPY valuation.
+| 列 | 意味 |
+|---|---|
+| `month` | 残高の基準日（月末日） |
+| `account_id` | 資産を保有する口座ID |
+| `asset_class` | 資産クラスID |
+| `balance` | 残高（口座通貨単位。`multi`口座はJPY換算済み） |
 
 ### `market.csv`
-Contains market data for currency exchange rates and stock indices.
 
-- `month`: The month-end date of the market data (YYYY-MM-DD).
-- `usd_jpy`: The USD/JPY exchange rate.
-- `eur_jpy`: The EUR/JPY exchange rate.
-- `sp500`: The S&P 500 index value.
+| 列 | 意味 |
+|---|---|
+| `month` | 市場データの基準日（月末日） |
+| `usd_jpy` | USD/JPYレート |
+| `eur_jpy` | EUR/JPYレート |
+| `sp500` | S&P 500指数値 |
 
-## Master Data (`master/`)
+## マスタデータ (`master/`)
 
-### `accounts.csv`
-Contains master data for accounts.
+| ファイル | 主な列 | 説明 |
+|---|---|---|
+| `accounts.csv` | `account_id`, `name`, `type`, `currency`, `risk` | 口座定義。`currency` は `JPY`、`USD`、`EUR`、`multi` のいずれか |
+| `asset_classes.csv` | `class_id`, `name`, `risk_level` | 資産分類。`risk_level` は安全資産が0、リスク資産が1 |
+| `payment_methods.csv` | `method_id`, `name`, `settlement_account` | 支払方法と決済口座。`settlement_account` は空欄可 |
 
-- `account_id`: The unique ID of the account.
-- `name`: The name of the account.
-- `type`: The type of the account (e.g., `bank`, `securities`).
-- `currency`: The currency of the account (`JPY`, `USD`, `EUR`, or `multi`).
-- `risk`: A flag indicating if the account holds risk assets (1 for true, 0 for false).
+入力中のIDは対応するマスタに登録されている値を使います。
 
-### `asset_classes.csv`
-Contains master data for asset classifications.
+## Web入力画面
 
-- `class_id`: The unique ID of the asset class.
-- `name`: The Japanese name of the asset class.
-- `risk_level`: Risk classification (0 = safe, 1 = risk asset).
+Driveブックを使わずにローカルCSVへ入力する場合は、サーバーを起動して `/input` を開きます。
 
-### `payment_methods.csv`
-Contains master data for payment methods.
-
-- `method_id`: The unique ID of the payment method.
-- `name`: The name of the payment method.
-- `settlement_account`: The ID of the account from which the payment is settled. Can be empty.
-
-## Web Interface
-
-A web form is available to simplify monthly data entry.
-
-### Access
 ```bash
-uv run python -m src.infrastructure.web
-# Navigate to http://localhost:5000/input
-# Or use the specific view: http://localhost:5000/input?ma_months=12
+task serve
+# http://localhost:5000/input
 ```
 
-### Features
-- **Auto-fill**: 
-    - Fixed items (Pension, DC) are pre-populated.
-    - Variable items use Moving Average (Selectable: **6 Months**, **1 Year**, **5 Years**).
-- **Defaults**: Variable items show last month's values.
-- **Add/Remove**: Dynamically manage rows.
-- **Save**: Appends to `data/input/*.csv`.
+`/input?ma_months=12` のように `ma_months` を指定すると、可変項目の移動平均期間を選べます（6、12、60か月）。入力画面は収入・支出・資産を対象月単位で更新し、保存後に計算・正規化・予測を実行します。市場データはこの画面では入力せず、CSVまたは `input.xlsx` で管理します。
 
-### Workflow
-1. Open `/input` at month-end.
-2. Update values and click **Save All Data**.
-3. The system automatically recalculates (runs `task run`, `task export`, `task forecast`).
-4. View dashboard at `/`.
+Web画面はCSVを更新しますが、`input.xlsx` には書き戻しません。後から `task sync-drive` を実行すると、ブックの内容で入力CSVが置き換わるため、入力方法を混在させるときは注意してください。

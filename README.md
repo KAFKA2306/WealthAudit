@@ -39,6 +39,8 @@ task serve
 
 🌐 ブラウザで http://localhost:5000 を開く
 
+上記は `data/input/*.csv` が用意されている場合のローカル実行です。通常の月次運用では、Drive同期フォルダの `input.xlsx` を更新して `task sync-drive` を実行します。詳しくは[月次運用とデータ保全](docs/operations.md)を参照してください。
+
 ---
 
 ## 📂 データ準備
@@ -117,6 +119,9 @@ task export    # 正規化データをエクスポート
 task test      # テストを実行
 task lint      # コードチェック
 task format    # コード整形
+task drive:doctor  # Drive同期フォルダとinput.xlsxを確認
+task drive:backup  # 入力ブックと入力CSVをバックアップ
+task sync-drive    # 取込・計算・view.xlsx出力を実行
 ```
 
 ---
@@ -128,6 +133,7 @@ task format    # コード整形
 | [docs/logics/](docs/logics/) | 計算ロジックの詳細仕様 |
 | [docs/htmx/](docs/htmx/) | ダッシュボード実装ガイド |
 | [docs/domain/](docs/domain/) | ドメインモデル定義 |
+| [docs/operations.md](docs/operations.md) | 月次運用、Drive同期、バックアップと復元 |
 
 ---
 

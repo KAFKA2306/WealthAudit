@@ -106,18 +106,20 @@ Negative:
 - Google Drive sync state must be trusted and monitored
 - Google Sheets-specific formulas or features may not round-trip perfectly through `.xlsx`
 - this is not a zero-knowledge storage design
+- Google Drive file history is not an unlimited backup; older file versions may expire unless pinned
+- local CSV files are not covered by Drive file history unless copied into a Drive-synced backup
 
 ## Implementation Notes
 
-The local Drive boundary is operated through these tasks:
+The local Drive boundary is implemented through these tasks:
 
-- import `input.xlsx` into `data/input/*.csv`
-- export `data/calculated/forecast.csv` or summary data into `view.xlsx`
-- detect or configure the Drive sync directory
-- add a single `task sync-drive` command
-- verify local readiness with `task drive:doctor`
-- snapshot operational files with `task drive:backup`
-- restore from an explicit backup with `task drive:restore -- --backup-dir <path>`
-- keep the Flask server local-only
+- `task drive:doctor`: check the local sync directory, workbook schema, and visible conflict/temp files
+- `task drive:backup`: copy `input.xlsx`, optional `view.xlsx`, and `data/input/*.csv` into `backup/YYYYMMDD-HHMMSS/` under the sync directory
+- `task sync-drive`: import the workbook, run calculations and forecast generation, then export calculated CSVs to `view.xlsx`
+- `task drive:restore -- --backup-dir <path>`: restore workbooks and input CSVs from an explicit backup directory
+
+These commands operate on local files. `drive:doctor` does not verify that Drive for desktop has finished syncing. Backups are stored under the same Drive sync directory and do not include generated calculation CSVs; those can be regenerated from the inputs. Google Drive may remove unpinned file versions after 30 days or 100 newer versions. See [月次運用とデータ保全](../operations.md) for the operating procedure and [Google Drive's version history help](https://support.google.com/drive/answer/2409045?hl=en).
+
+The Flask server remains local-only.
 
 The implementation should prefer boring local file conversion over any API integration.
