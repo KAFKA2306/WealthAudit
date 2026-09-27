@@ -152,6 +152,11 @@ class GraphService:
             end = current_period + forecast
             return df[(month_periods >= start) & (month_periods <= end)]
         cutoff_period = self._latest_completed_period()
+        # If current-month actuals have already been entered (for example, a
+        # provisional month-end snapshot), make them visible before calendar
+        # month-end. Otherwise retain the completed-month cutoff.
+        if (month_periods == current_period).any():
+            cutoff_period = current_period
         if months:
             return df[month_periods <= cutoff_period].tail(months)
         return df[month_periods <= cutoff_period]

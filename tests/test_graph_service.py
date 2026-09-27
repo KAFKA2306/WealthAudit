@@ -3,7 +3,7 @@ import pandas as pd
 from src.use_cases.graph_service import GraphService
 
 
-def test_month_view_uses_last_completed_month_when_current_month_is_in_progress(
+def test_month_view_includes_entered_current_month_when_available(
     monkeypatch, tmp_path
 ) -> None:
     monkeypatch.setattr(
@@ -29,7 +29,11 @@ def test_month_view_uses_last_completed_month_when_current_month_is_in_progress(
     service = GraphService(data_dir=str(data_dir))
     filtered = service._filter_data(pd.read_csv(calculated_dir / "forecast.csv"), 12, None)
 
-    assert list(filtered["month"]) == ["2025-08-31", "2026-07-31"]
+    assert list(filtered["month"]) == [
+        "2025-08-31",
+        "2026-07-31",
+        "2026-08-31",
+    ]
 
 
 def test_forecast_view_keeps_current_month_anchor(monkeypatch, tmp_path) -> None:

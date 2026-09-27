@@ -52,6 +52,28 @@ class SyncDriveError(RuntimeError):
     """Raised when local workbook conversion cannot proceed."""
 
 
+def collect_drive_context(configured_drive_dir: str | None = None) -> tuple[str, ...]:
+    messages: list[str] = []
+    configured = configured_drive_dir or os.environ.get(DRIVE_DIR_ENV)
+    if configured:
+        messages.append(f"Configured {DRIVE_DIR_ENV}={configured}")
+    else:
+        messages.append(f"Configured {DRIVE_DIR_ENV} is unset")
+
+    mnt_root = Path("/mnt")
+    if mnt_root.exists() and mnt_root.is_dir():
+        visible_mounts = [
+            path for path in sorted(mnt_root.iterdir()) if path.is_dir()
+        ]
+        if visible_mounts:
+            messages.append(
+                "Visible mount roots under /mnt: "
+                + ", ".join(str(path) for path in visible_mounts)
+            )
+
+    return tuple(messages)
+
+
 def resolve_drive_dir(drive_dir: str | None) -> Path:
     configured = drive_dir or os.environ.get(DRIVE_DIR_ENV)
     return Path(configured).expanduser().resolve() if configured else REPO_ROOT
@@ -118,9 +140,13 @@ def verify_writable_dir(path: Path) -> None:
     Path(temp_name).unlink(missing_ok=True)
 
 
-def doctor_drive(drive_dir: Path) -> DoctorReport:
+def doctor_drive(
+    drive_dir: Path, configured_drive_dir: str | None = None
+) -> DoctorReport:
     messages: list[str] = []
     blocking_issues: list[str] = []
+
+    messages.extend(collect_drive_context(configured_drive_dir))
 
     if not drive_dir.exists():
         blocking_issues.append(f"Drive directory does not exist: {drive_dir}")
@@ -406,7 +432,7 @@ def main() -> int:
 
     try:
         if args.command == "doctor":
-            report = doctor_drive(drive_dir)
+            report = doctor_drive(drive_dir, configured_drive_dir=args.drive_dir)
             for message in report.messages:
                 print(message)
             for issue in report.blocking_issues:
