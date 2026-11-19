@@ -12,11 +12,7 @@ This directory documents the HTMX-powered financial dashboard implementation.
 
 ## Quick Start
 
-```bash
-cd /home/kafka/finance/bspl
-uv sync          # Install dependencies
-task serve       # Start http://localhost:5000
-```
+See the project README for [setup](../../README.md#セットアップ) and [dashboard startup](../../README.md#ダッシュボード).
 
 ## Architecture
 
