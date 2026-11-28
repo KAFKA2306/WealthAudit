@@ -14,6 +14,14 @@ WealthAuditは、収入、支出、資産残高、市場データから、個人
 > **利用形態:** ローカル実行  
 > **公開上の注意:** 実際の家計・資産データはGitへ保存しません。
 
+## 利用形態と公開範囲
+
+このリポジトリの正準の動作形態は**local-first**です。ローカルでFlask / Plotlyのワークスペースを起動し、`pyproject.toml`で定義された`bspl`プロジェクトとGit管理外の個人データを使います。`data/`、実際の`input.xlsx`・`view.xlsx`、backup、個人別の口座定義は`.gitignore`で除外されています。
+
+このGitHubリポジトリは公開ソースコードと開発資料であり、公開SaaSではありません。2026-11-28に`https://wealth-audit.vercel.app/`がHTTP 200を返すことは確認しましたが、そのVercel aliasがどのプロジェクト・ソースrevisionを配信しているか、GitHubの`main`と連動しているかは確認できていません。リポジトリ内にも`vercel.json`やVercel deployment workflowは見当たりません。したがって、このaliasを本リポジトリの正式な運用画面として案内しません。
+
+GitHubプロフィールREADMEの「Personal finance」リンクも、この[GitHubリポジトリ](https://github.com/KAFKA2306/WealthAudit)のみを案内しています。外部デプロイの状態はowner repositoryと実際のデプロイ設定で別途確認してください。
+
 ---
 
 ## 何ができるか
