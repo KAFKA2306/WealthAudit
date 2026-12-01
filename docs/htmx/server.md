@@ -4,7 +4,7 @@ The web server provides HTMX endpoints for the financial dashboard.
 
 ## Location
 
-[src/infrastructure/web.py](file:///wsl.localhost/Ubuntu-22.04-LTS/home/kafka/finance/bspl/src/infrastructure/web.py)
+[src/infrastructure/web.py](../../src/infrastructure/web.py)
 
 ## Endpoints
 
@@ -40,10 +40,10 @@ curl http://localhost:5000/graphs/allocation
 
 ## Running the Server
 
+See [dashboard startup](../../README.md#ダッシュボード) for the standard command and URL.
+
+To start the server directly:
+
 ```bash
-task serve
-# OR
 uv run python -m src.infrastructure.web
 ```
-
-Default: `http://localhost:5000`

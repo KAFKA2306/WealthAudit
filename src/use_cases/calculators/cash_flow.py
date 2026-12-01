@@ -1,9 +1,10 @@
-from typing import List, Dict, Optional
 from collections import defaultdict
+from typing import Dict, List, Optional
+
 from src.constants import AccountType
-from src.domain.entities.models import Account, Income, Expense
+from src.domain.entities.models import Account, Expense, Income
+from src.use_cases.calculators.formula_manifest import evaluate_formula
 from src.use_cases.dtos.output import CashFlowStatement
-from src.utils.months import month_end_label
 
 
 class CashFlowCalculator:
@@ -31,21 +32,33 @@ class CashFlowCalculator:
             monthly_expense[exp.month] += exp.amount
             all_months.add(exp.month)
 
-        # Create statements
         statements = []
         for month in sorted(all_months):
             inc_val = monthly_income[month]
             asset_contribution = monthly_asset_contribution[month]
             exp_val = monthly_expense[month]
-            net_savings = inc_val - exp_val
-            month_label = month_end_label(month)
+            net_savings = round(
+                evaluate_formula(
+                    "net_savings",
+                    {"after_tax_income": inc_val, "expenditure": exp_val},
+                )
+            )
+            net_worth_contribution = round(
+                evaluate_formula(
+                    "net_worth_contribution",
+                    {
+                        "net_savings": net_savings,
+                        "asset_contribution": asset_contribution,
+                    },
+                )
+            )
             statement = CashFlowStatement(
-                month=month_label,
+                month=month,
                 after_tax_income=inc_val,
                 expenditure=exp_val,
                 net_savings=net_savings,
                 asset_contribution=asset_contribution,
-                net_worth_contribution=net_savings + asset_contribution,
+                net_worth_contribution=net_worth_contribution,
             )
             statements.append(statement)
 

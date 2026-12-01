@@ -1,4 +1,8 @@
+from __future__ import annotations
+
+import math
 from dataclasses import dataclass
+
 from src.domain.entities.models import Month
 
 
@@ -8,8 +12,8 @@ class CashFlowStatement:
     after_tax_income: int
     expenditure: int
     net_savings: int
-    asset_contribution: int
-    net_worth_contribution: int
+    asset_contribution: int = 0
+    net_worth_contribution: int = 0
 
     def __init__(
         self,
@@ -40,6 +44,7 @@ class BalanceSheet:
     pension_assets: int
     total_financial_assets: int
     investment_gain_loss: int
+    return_base_assets: int = 0
 
 
 @dataclass
@@ -53,3 +58,5 @@ class FinancialMetrics:
     fi_ratio_12m: float
     fi_ratio_48m: float
     fi_ratio_next_12m: float
+    raw_monthly_return: float = math.nan
+    raw_benchmark_return: float = math.nan

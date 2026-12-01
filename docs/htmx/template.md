@@ -4,7 +4,7 @@ The dashboard uses HTMX for dynamic content loading without custom JavaScript.
 
 ## Location
 
-[templates/dashboard.html](file:///wsl.localhost/Ubuntu-22.04-LTS/home/kafka/finance/bspl/templates/dashboard.html)
+[templates/dashboard.html](../../templates/dashboard.html)
 
 ## Features
 
